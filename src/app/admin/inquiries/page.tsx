@@ -1,4 +1,5 @@
 import { createAdminClient } from '@/lib/supabase';
+import { requireAdmin } from '@/lib/require-admin';
 import InquiryStatusSelect from './InquiryStatusSelect';
 
 export const metadata = { title: '問い合わせ管理 | Admin' };
@@ -41,6 +42,8 @@ function FeeStatusBadge({ fees }: { fees: { status: 'pending' | 'paid' }[] }) {
 }
 
 export default async function InquiriesPage() {
+  await requireAdmin();
+
   const inquiries = await getInquiries();
 
   return (

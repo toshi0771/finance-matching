@@ -1,4 +1,5 @@
 import { createAdminClient } from '@/lib/supabase';
+import { requireAdmin } from '@/lib/require-admin';
 
 export const metadata = { title: 'ユーザー管理 | Admin' };
 
@@ -36,6 +37,8 @@ async function getUsers(): Promise<UserRow[]> {
 }
 
 export default async function UsersPage() {
+  await requireAdmin();
+
   const users = await getUsers();
 
   return (

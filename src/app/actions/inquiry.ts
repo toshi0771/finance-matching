@@ -2,6 +2,7 @@
 
 import { auth } from '@clerk/nextjs/server';
 import { createAdminClient } from '@/lib/supabase';
+import { createInquiryCharge } from '@/lib/inquiry-charge';
 
 export type InquiryState = {
   error?: string;
@@ -72,15 +73,7 @@ export async function submitInquiry(
 
   // Charge inquiry fee to the company via Stripe
   try {
-    const { headers } = await import('next/headers');
-    const headersList = await headers();
-    const host = headersList.get('host') ?? 'localhost:3000';
-    const protocol = host.startsWith('localhost') ? 'http' : 'https';
-    await fetch(`${protocol}://${host}/api/stripe/create-inquiry-charge`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ inquiry_id: inquiry.id, company_id: companyId }),
-    });
+    await createInquiryCharge(inquiry.id as string, companyId);
   } catch (err) {
     console.error('create-inquiry-charge call failed:', err);
     // Non-fatal: inquiry was saved; fee creation failure is logged

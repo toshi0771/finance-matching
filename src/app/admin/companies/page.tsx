@@ -1,4 +1,5 @@
 import { createAdminClient } from '@/lib/supabase';
+import { requireAdmin } from '@/lib/require-admin';
 import CompanyVisibilityToggle from './CompanyVisibilityToggle';
 
 export const metadata = { title: '金融会社管理 | Admin' };
@@ -26,6 +27,8 @@ async function getCompanies(): Promise<Company[]> {
 }
 
 export default async function CompaniesPage() {
+  await requireAdmin();
+
   const companies = await getCompanies();
 
   return (
