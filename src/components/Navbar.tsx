@@ -69,14 +69,14 @@ export default function Navbar() {
               初めての方は新規登録、すでにアカウントをお持ちの方はログインへ
             </p>
             <div className="space-y-3">
-              <SignUpButton mode="modal">
+              <SignUpButton mode="modal" forceRedirectUrl="/profile/setup">
                 <button className="w-full py-3 rounded-xl font-bold text-sm transition hover:opacity-90"
                   style={{ background: 'var(--navy)', color: 'white' }}
                   onClick={() => setShowPopup(false)}>
                   🆕 新規登録（無料）
                 </button>
               </SignUpButton>
-              <SignInButton mode="modal">
+              <SignInButton mode="modal" signUpForceRedirectUrl="/profile/setup">
                 <button className="w-full py-3 rounded-xl font-bold text-sm transition hover:opacity-90"
                   style={{ background: 'var(--gold)', color: 'var(--navy)' }}
                   onClick={() => setShowPopup(false)}>

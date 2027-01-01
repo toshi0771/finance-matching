@@ -53,19 +53,20 @@ export default async function PricingPage() {
                 </li>
                 <li className="flex gap-2 items-start">
                   <span style={{ color: 'var(--text-muted)' }}>—</span>
-                  <span style={{ color: 'var(--text-muted)' }}>問い合わせごとに5,000円の手数料</span>
+                  <span style={{ color: 'var(--text-muted)' }}>問い合わせごとに5,000円(登録カードから自動でお支払い)</span>
                 </li>
                 <li className="flex gap-2 items-start">
-                  <span style={{ color: 'var(--text-muted)' }}>—</span>
-                  <span style={{ color: 'var(--text-muted)' }}>問い合わせ者の連絡先は非表示</span>
+                  <span style={{ color: 'var(--gold)' }}>✓</span>
+                  問い合わせ者の連絡先と相談内容をメールでお届け
                 </li>
               </ul>
-              <div
-                className="rounded-lg py-2.5 text-center text-sm font-medium"
-                style={{ background: 'var(--bg-page)', color: 'var(--text-muted)' }}
+              <a
+                href="/company/register"
+                className="block rounded-lg py-3 text-center text-sm font-bold"
+                style={{ background: 'var(--navy)', color: 'white' }}
               >
-                デフォルトプラン
-              </div>
+                会社を登録する →
+              </a>
             </div>
 
             {/* Paid plan */}
@@ -103,7 +104,7 @@ export default async function PricingPage() {
                 </li>
                 <li className="flex gap-2 items-start">
                   <span style={{ color: 'var(--gold)' }}>✓</span>
-                  問い合わせ者の氏名・連絡先を確認可能
+                  問い合わせ者の連絡先をメールと一覧で確認
                 </li>
                 <li className="flex gap-2 items-start">
                   <span style={{ color: 'var(--gold)' }}>✓</span>

@@ -16,6 +16,8 @@ async function getCompanies(): Promise<FinanceCompany[]> {
       description,
       show_reviews,
       is_active,
+      accepts_inquiries,
+      license_number,
       company_categories(category)
     `)
     .eq('is_active', true)

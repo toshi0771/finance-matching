@@ -21,15 +21,16 @@ const handleSubmit = async () => {
   if (!form.name || !form.email || !form.message) return
   setSending(true)
   try {
-    await fetch('/api/contact', {
+    const res = await fetch('/api/contact', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ...form, type: 'user' }),
     })
+    if (!res.ok) throw new Error('send failed')
     setSent(true)
     setForm({ name: '', email: '', message: '' })
   } catch (e) {
-    alert('送信に失敗しました。')
+    alert('送信できませんでした。時間をおいて、もう一度お試しください。')
   } finally {
     setSending(false)
   }
@@ -45,7 +46,7 @@ const handleSubmit = async () => {
           近くの金融会社をカテゴリ・レビューで比較。無料登録して、あなたに合った会社にすぐ問い合わせ。
         </p>
         {!isSignedIn && (
-          <SignInButton mode="modal">
+          <SignInButton mode="modal" signUpForceRedirectUrl="/profile/setup">
             <button style={{ background: 'var(--gold)', color: 'var(--navy)' }}
               className="px-8 py-3 rounded-full font-bold text-lg hover:opacity-90 transition">
               無料で始める

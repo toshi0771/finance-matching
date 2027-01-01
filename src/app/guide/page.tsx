@@ -41,7 +41,7 @@ export default function GuidePage() {
         </div>
         <div className="mt-10 flex gap-4">
           {!isSignedIn ? (
-            <SignInButton mode="modal">
+            <SignInButton mode="modal" signUpForceRedirectUrl="/profile/setup">
               <button style={{ background: 'var(--gold)', color: 'var(--navy)' }}
                 className="px-8 py-3 rounded-full font-bold hover:opacity-90 transition">
                 無料登録して始める
@@ -70,8 +70,8 @@ export default function GuidePage() {
         </h2>
         <div className="space-y-6">
           {[
-            { step: '1', title: '掲載登録する', desc: '会社情報・カテゴリ・営業エリアを登録。無料プランからスタートできます。' },
-            { step: '2', title: '地図に掲載される', desc: '大阪府内のユーザーがあなたの会社を地図上で見つけます。' },
+            { step: '1', title: '掲載登録する', desc: '会社情報とお支払い用のカードを登録。無料プランからスタートできます。' },
+            { step: '2', title: '地図に掲載される', desc: '運営が内容を確認したあと、地図に掲載されます。' },
             { step: '3', title: '問い合わせが届く', desc: '氏名・職業・連絡先登録済みの質の高いリードが届きます。' },
             { step: '4', title: '面談・審査へ', desc: '直接連絡を取り、面談・審査を経て成約へ。顧客情報はダッシュボードに蓄積されます。' },
           ].map((s) => (

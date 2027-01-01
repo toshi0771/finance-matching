@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useActionState, useState } from 'react';
+import { startTransition, useEffect, useRef, useActionState, useState } from 'react';
 import { SignInButton, useUser } from '@clerk/nextjs';
 import { supabase, FinanceCompany, Review } from '@/lib/supabase';
 import { submitInquiry, InquiryState } from '@/app/actions/inquiry';
@@ -64,7 +64,16 @@ export default function CompanyDetail({ company, onClose }: Props) {
 
   function handleInquiryOpen() {
     setShowInquiry(true);
-    setTimeout(() => textareaRef.current?.focus(), 50);
+    setTimeout(() => {
+      const box = textareaRef.current;
+      if (!box) return;
+      // プロフィールを入力しに行く前に書いた相談内容を戻す
+      try {
+        box.value ||= sessionStorage.getItem(`draft-${company.id}`) ?? '';
+        sessionStorage.removeItem(`draft-${company.id}`);
+      } catch {}
+      box.focus();
+    }, 50);
   }
 
   return (
@@ -149,6 +158,7 @@ export default function CompanyDetail({ company, onClose }: Props) {
                 value:
                   company.company_categories.map(c => c.category).join('・') || '—',
               },
+              { label: '貸金業登録', value: company.license_number ?? '登録番号の記載なし' },
             ].map(({ label, value }, i) => (
               <div
                 key={label}
@@ -192,7 +202,7 @@ export default function CompanyDetail({ company, onClose }: Props) {
               <p className="text-xs mb-4" style={{ color: 'var(--text-muted)' }}>
                 無料会員登録でユーザーのリアルな声を確認できます
               </p>
-              <SignInButton mode="modal">
+              <SignInButton mode="modal" signUpForceRedirectUrl="/profile/setup">
                 <button
                   className="rounded-full px-5 py-2 text-sm font-medium transition-colors"
                   style={{ background: 'var(--gold)', color: 'var(--navy)' }}
@@ -237,9 +247,16 @@ export default function CompanyDetail({ company, onClose }: Props) {
 
       {/* Footer: CTA / Inquiry form */}
       <div className="px-5 py-4" style={{ borderTop: '1px solid var(--border)' }}>
-        {!isSignedIn ? (
+        {!company.accepts_inquiries && !inquiryState.success ? (
+          <p
+            className="rounded-xl px-4 py-3 text-center text-sm"
+            style={{ background: 'var(--bg-page)', color: 'var(--text-muted)', border: '1px solid var(--border)' }}
+          >
+            この会社は現在、問い合わせを受け付けていません
+          </p>
+        ) : !isSignedIn ? (
           /* Guest: prompt login */
-          <SignInButton mode="modal">
+          <SignInButton mode="modal" signUpForceRedirectUrl="/profile/setup">
             <button
               className="w-full rounded-full py-3 text-sm font-semibold transition-colors"
               style={{ background: 'var(--gold)', color: 'var(--navy)' }}
@@ -285,7 +302,15 @@ export default function CompanyDetail({ company, onClose }: Props) {
           </button>
         ) : (
           /* Inquiry form */
-          <form action={inquiryAction} className="flex flex-col gap-3">
+          <form
+            onSubmit={e => {
+              // action に直接渡すと、エラーのあとに相談内容が消えてしまう
+              e.preventDefault();
+              const data = new FormData(e.currentTarget);
+              startTransition(() => inquiryAction(data));
+            }}
+            className="flex flex-col gap-3"
+          >
             <p className="text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
               相談内容
             </p>
@@ -308,12 +333,29 @@ export default function CompanyDetail({ company, onClose }: Props) {
               onBlur={e => (e.currentTarget.style.borderColor = 'var(--border)')}
             />
 
+            <p className="text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+              送信すると、ご登録のお名前・メール・電話番号・お住まいの市区町村・ご職業と、相談内容がこの会社に伝わります。
+            </p>
+
             {inquiryState.error && !inquiryState.duplicate && (
               <p
                 className="text-xs rounded-lg px-3 py-2"
                 style={{ background: '#FEE2E2', color: '#991B1B' }}
               >
                 {inquiryState.error}
+                {inquiryState.needsProfile && (
+                  <a
+                    href="/profile/setup"
+                    className="block mt-1 font-semibold underline"
+                    onClick={() => {
+                      try {
+                        sessionStorage.setItem(`draft-${company.id}`, textareaRef.current?.value ?? '');
+                      } catch {}
+                    }}
+                  >
+                    プロフィールを入力する(書いた相談内容は残ります)
+                  </a>
+                )}
               </p>
             )}
 

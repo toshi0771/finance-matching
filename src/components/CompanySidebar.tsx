@@ -194,7 +194,7 @@ export default function CompanySidebar({ companies }: Props) {
           className="fixed inset-x-0 top-16 bottom-0 z-40 lg:static lg:z-auto lg:w-[360px] lg:shrink-0 flex flex-col"
           style={{ borderLeft: '1px solid var(--border)' }}
         >
-          <CompanyDetail company={selectedCompany} onClose={handleCloseDetail} />
+          <CompanyDetail key={selectedCompany.id} company={selectedCompany} onClose={handleCloseDetail} />
         </div>
       )}
     </div>

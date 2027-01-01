@@ -18,6 +18,7 @@ export async function saveProfile(
   const user = await currentUser();
   const email = user?.primaryEmailAddress?.emailAddress ?? '';
 
+  const name       = String(formData.get('name') ?? '').trim().slice(0, 100);
   const phone      = (formData.get('phone')      as string).trim();
   const ageStr     = (formData.get('age')         as string).trim();
   const gender     = (formData.get('gender')      as string).trim() || null;
@@ -26,7 +27,7 @@ export async function saveProfile(
   const occupation = (formData.get('occupation')  as string).trim();
   const userTypeRaw = formData.get('user_type')   as string;
 
-  if (!phone || !ageStr || !prefecture || !city || !occupation || !userTypeRaw) {
+  if (!name || !phone || !ageStr || !prefecture || !city || !occupation || !userTypeRaw) {
     return { error: '必須項目をすべて入力してください' };
   }
 
@@ -37,8 +38,6 @@ export async function saveProfile(
 
   const userType: 'individual' | 'corporate' =
     userTypeRaw === 'corporate' ? 'corporate' : 'individual';
-
-  const name = [user?.firstName, user?.lastName].filter(Boolean).join(' ') || null;
 
   const client = createAdminClient();
   const { error } = await client.from('users').upsert(

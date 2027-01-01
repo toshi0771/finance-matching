@@ -1,33 +1,28 @@
-import { Resend } from 'resend';
 import { NextRequest, NextResponse } from 'next/server';
+import { sendMail } from '@/lib/mail';
+
+const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 
 export async function POST(req: NextRequest) {
   try {
-    const resend = new Resend(process.env.RESEND_API_KEY);
     const body = await req.json();
-    const { name, email, message, company, type } = body;
+    const name = text(body.name, 100);
+    const email = text(body.email, 200);
+    const company = text(body.company, 200);
+    const message = text(body.message, 5000);
+    if (!name || !message || !/^[^\s@,<>]+@[^\s@,<>]+\.[^\s@,<>]+$/.test(email)) {
+      return NextResponse.json({ error: 'Invalid input' }, { status: 400 });
+    }
 
-    const subject = type === 'company'
-      ? `【業者様からのお問い合わせ】${company || ''} ${name}`
-      : `【ユーザーからのお問い合わせ】${name}`;
-
-    await resend.emails.send({
-      from: 'MoneyFind <onboarding@resend.dev>',
+    await sendMail({
       to: process.env.ADMIN_EMAIL!,
-      subject,
-      html: `
-        <h2>${subject}</h2>
-        <p><strong>お名前:</strong> ${name}</p>
-        ${company ? `<p><strong>会社名:</strong> ${company}</p>` : ''}
-        <p><strong>メール:</strong> ${email}</p>
-        <p><strong>内容:</strong></p>
-        <p>${message.replace(/\n/g, '<br>')}</p>
-      `,
+      subject: body.type === 'company' ? `【業者様からのお問い合わせ】${company} ${name}` : `【ユーザーからのお問い合わせ】${name}`,
+      replyTo: email,
+      text: `お名前: ${name}\n${company ? `会社名: ${company}\n` : ''}メール: ${email}\n\n内容:\n${message}`,
     });
-
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error(error);
+    console.error('[contact]', error);
     return NextResponse.json({ error: 'Failed to send' }, { status: 500 });
   }
 }

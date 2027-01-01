@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useEffect } from 'react';
+import { startTransition, useActionState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { saveProfile, ProfileState } from '@/app/actions/profile';
 
@@ -16,7 +16,18 @@ const PREFECTURES = [
 
 const initial: ProfileState = {};
 
-export default function ProfileSetupForm() {
+export type ProfileValues = {
+  name?: string | null;
+  phone?: string | null;
+  age?: number | null;
+  gender?: string | null;
+  prefecture?: string | null;
+  city?: string | null;
+  occupation?: string | null;
+  user_type?: string | null;
+};
+
+export default function ProfileSetupForm({ values }: { values: ProfileValues }) {
   const [state, action, isPending] = useActionState(saveProfile, initial);
   const router = useRouter();
 
@@ -58,16 +69,41 @@ export default function ProfileSetupForm() {
           >
             プロフィール設定
           </h1>
+          <p className="text-sm mb-3 leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+            問い合わせた会社がお客様にご連絡するための情報です。問い合わせを送った会社だけに伝わります。
+          </p>
           <p className="text-sm mb-8" style={{ color: 'var(--text-muted)' }}>
-            サービスをご利用いただくために追加情報を入力してください
+            会社を掲載したい業者の方は、<a href="/company/register" className="underline" style={{ color: 'var(--navy)' }}>会社の登録へ</a>
           </p>
 
-          <form action={action} className="flex flex-col gap-5">
+          <form
+            onSubmit={e => {
+              // action に直接渡すと、エラーのあとに入力が消えてしまう
+              e.preventDefault();
+              const data = new FormData(e.currentTarget);
+              startTransition(() => action(data));
+            }}
+            className="flex flex-col gap-5"
+          >
+            <Field label="お名前" required>
+              <input
+                type="text"
+                name="name"
+                defaultValue={values.name ?? ''}
+                placeholder="山田 太郎"
+                autoComplete="name"
+                maxLength={100}
+                required
+                className="input-base"
+              />
+            </Field>
+
             {/* Phone */}
             <Field label="電話番号" required>
               <input
                 type="tel"
                 name="phone"
+                defaultValue={values.phone ?? ''}
                 placeholder="090-0000-0000"
                 required
                 className="input-base"
@@ -79,6 +115,7 @@ export default function ProfileSetupForm() {
               <input
                 type="number"
                 name="age"
+                defaultValue={values.age ?? ''}
                 placeholder="30"
                 min={18}
                 max={120}
@@ -89,7 +126,7 @@ export default function ProfileSetupForm() {
 
             {/* Gender (optional) */}
             <Field label="性別" note="任意">
-              <select name="gender" className="input-base">
+              <select name="gender" defaultValue={values.gender ?? ''} className="input-base">
                 <option value="">選択しない</option>
                 <option value="male">男性</option>
                 <option value="female">女性</option>
@@ -99,7 +136,7 @@ export default function ProfileSetupForm() {
 
             {/* Prefecture */}
             <Field label="都道府県" required>
-              <select name="prefecture" required className="input-base">
+              <select name="prefecture" defaultValue={values.prefecture ?? ''} required className="input-base">
                 <option value="">選択してください</option>
                 {PREFECTURES.map(p => (
                   <option key={p} value={p}>{p}</option>
@@ -112,6 +149,7 @@ export default function ProfileSetupForm() {
               <input
                 type="text"
                 name="city"
+                defaultValue={values.city ?? ''}
                 placeholder="大阪市北区"
                 required
                 className="input-base"
@@ -123,6 +161,7 @@ export default function ProfileSetupForm() {
               <input
                 type="text"
                 name="occupation"
+                defaultValue={values.occupation ?? ''}
                 placeholder="会社員"
                 required
                 className="input-base"
@@ -145,6 +184,7 @@ export default function ProfileSetupForm() {
                       type="radio"
                       name="user_type"
                       value={opt.value}
+                      defaultChecked={values.user_type === opt.value}
                       required
                       className="accent-gold"
                     />
@@ -194,7 +234,7 @@ export default function ProfileSetupForm() {
           background: var(--bg-page);
           color: var(--text-body);
           padding: 0.5rem 0.75rem;
-          font-size: 0.875rem;
+          font-size: 1rem;
           outline: none;
           transition: border-color 0.15s;
         }

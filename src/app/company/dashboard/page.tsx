@@ -34,31 +34,23 @@ type InquiryRow = {
     name: string | null;
     email: string;
     phone: string | null;
-  }[] | null;
+  } | null;
 };
 
 export default async function CompanyDashboard() {
   const user = await currentUser();
 
-  console.log('[dashboard] userId:', user?.id ?? 'null');
-  console.log('[dashboard] publicMetadata:', JSON.stringify(user?.publicMetadata ?? {}));
-  console.log('[dashboard] company_plan value:', user?.publicMetadata?.company_plan);
-  console.log('[dashboard] plan check result:', user?.publicMetadata?.company_plan !== 'paid');
-
   if (!user || user.publicMetadata?.company_plan !== 'paid') {
-    console.log('[dashboard] → redirect to /company/pricing (plan check failed)');
-    redirect('/company/pricing');
+    redirect('/company');
   }
 
   const admin = createAdminClient();
 
-  const { data: company, error: companyError } = await admin
+  const { data: company } = await admin
     .from('finance_companies')
     .select('id, name, description, area_code, show_reviews')
     .eq('clerk_user_id', user.id)
     .single();
-
-  console.log('[dashboard] company:', company?.id ?? 'null', 'error:', companyError?.code ?? 'none');
 
   const [{ data: inquiries }, { data: plan }] = company
     ? await Promise.all([
@@ -109,7 +101,7 @@ export default async function CompanyDashboard() {
               className="rounded-2xl border p-4 text-sm"
               style={{ background: '#fffbeb', borderColor: '#fcd34d', color: '#92400e' }}
             >
-              会社情報がまだ登録されていません。管理者に連絡するか、会社情報を登録してください。
+              会社情報がまだ登録されていません。<a href="/company/register" className="underline">会社を登録する</a>
             </div>
           )}
 
@@ -233,7 +225,7 @@ export default async function CompanyDashboard() {
                   </thead>
                   <tbody>
                     {(inquiries as unknown as InquiryRow[]).map(inquiry => {
-                      const u = inquiry.users?.[0] ?? null;
+                      const u = inquiry.users;
                       return (
                       <tr
                         key={inquiry.id}

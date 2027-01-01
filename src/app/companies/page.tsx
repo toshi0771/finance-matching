@@ -3,8 +3,8 @@ import Link from 'next/link'
 import { useState } from 'react'
 
 const faqs = [
-  { q: '掲載費用はかかりますか？', a: '無料プランは問い合わせ1件あたりの手数料制です。月額サブスクプランではダッシュボード機能が使えます。' },
-  { q: '問い合わせはどのように届きますか？', a: 'ユーザーが問い合わせを送ると、登録メールアドレスに通知が届きます。ダッシュボードでも管理できます。' },
+  { q: '掲載費用はかかりますか？', a: '無料プランは問い合わせ1件ごとに5,000円です。登録したカードから自動でお支払いいただきます。月額サブスクプランではダッシュボード機能が使えます。' },
+  { q: '問い合わせはどのように届きますか？', a: 'ユーザーが問い合わせを送ると、お客様の連絡先と相談内容が登録メールアドレスに届きます。サブスクプランではダッシュボードでも管理できます。' },
   { q: 'どんな金融会社が登録できますか？', a: '個人融資・法人融資・不動産担保融資・手形割引・ファクタリングなど、幅広い金融サービスの会社様が対象です。' },
   { q: '成約しなかった場合も手数料はかかりますか？', a: '問い合わせ受信時のみ費用が発生します。成約・不成約は問いません。' },
   { q: '掲載情報は自分で管理できますか？', a: 'サブスクプランではダッシュボードから会社情報・カテゴリ・営業エリアを自由に編集できます。' },
@@ -20,15 +20,16 @@ const handleSubmit = async () => {
   if (!form.name || !form.email || !form.message) return
   setSending(true)
   try {
-    await fetch('/api/contact', {
+    const res = await fetch('/api/contact', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ...form, type: 'company' }),
     })
+    if (!res.ok) throw new Error('send failed')
     setSent(true)
     setForm({ company: '', name: '', email: '', message: '' })
   } catch (e) {
-    alert('送信に失敗しました。')
+    alert('送信できませんでした。時間をおいて、もう一度お試しください。')
   } finally {
     setSending(false)
   }
@@ -41,11 +42,15 @@ const handleSubmit = async () => {
         <p className="text-lg opacity-80 mb-8 max-w-xl mx-auto">
           資金を必要とするユーザーがあなたの会社を見つけます。掲載無料で始めて、問い合わせが届いたら手数料。成果報酬型だから安心。
         </p>
-        <Link href="/company/pricing"
+        <Link href="/company/register"
           style={{ background: 'var(--gold)', color: 'var(--navy)' }}
           className="px-8 py-3 rounded-full font-bold text-lg hover:opacity-90 transition inline-block">
-          掲載プランを見る
+          会社を登録する
         </Link>
+        <p className="mt-5 text-sm">
+          <Link href="/company/pricing" className="underline opacity-80 hover:opacity-100">料金プランを見る</Link>
+          <Link href="/company" className="underline opacity-80 hover:opacity-100 ml-6">登録済みの方はこちら</Link>
+        </p>
       </section>
 
       {/* Benefits */}

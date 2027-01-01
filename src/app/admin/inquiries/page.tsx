@@ -1,6 +1,7 @@
 import { createAdminClient } from '@/lib/supabase';
 import { requireAdmin } from '@/lib/require-admin';
 import InquiryStatusSelect from './InquiryStatusSelect';
+import ResendButton from './ResendButton';
 
 export const metadata = { title: '問い合わせ管理 | Admin' };
 
@@ -8,8 +9,10 @@ type Inquiry = {
   id: string;
   status: 'pending' | 'contacted' | 'closed';
   created_at: string;
+  notified_at: string | null;
+  company_id: string;
   users: { name: string | null } | null;
-  finance_companies: { name: string } | null;
+  finance_companies: { name: string; company_accounts: { company_id: string } | null } | null;
   inquiry_fees: { status: 'pending' | 'paid' }[];
 };
 
@@ -17,7 +20,7 @@ async function getInquiries(): Promise<Inquiry[]> {
   const client = createAdminClient();
   const { data, error } = await client
     .from('inquiries')
-    .select('id, status, created_at, users(name), finance_companies(name), inquiry_fees(status)')
+    .select('id, status, created_at, notified_at, company_id, users(name), finance_companies(name, company_accounts(company_id)), inquiry_fees(status)')
     .order('created_at', { ascending: false });
 
   if (error) {
@@ -53,7 +56,7 @@ export default async function InquiriesPage() {
         <table className="min-w-full divide-y divide-gray-200">
           <thead className="bg-gray-50">
             <tr>
-              {['会社名', 'ユーザー名', '送信日時', 'ステータス', '手数料'].map((h) => (
+              {['会社名', 'ユーザー名', '送信日時', 'ステータス', '手数料', '会社へのメール'].map((h) => (
                 <th
                   key={h}
                   className="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider"
@@ -66,7 +69,7 @@ export default async function InquiriesPage() {
           <tbody className="divide-y divide-gray-100">
             {inquiries.length === 0 && (
               <tr>
-                <td colSpan={5} className="px-5 py-8 text-center text-sm text-gray-400">
+                <td colSpan={6} className="px-5 py-8 text-center text-sm text-gray-400">
                   データがありません
                 </td>
               </tr>
@@ -87,6 +90,15 @@ export default async function InquiriesPage() {
                 </td>
                 <td className="px-5 py-3">
                   <FeeStatusBadge fees={inq.inquiry_fees} />
+                </td>
+                <td className="px-5 py-3 text-sm text-gray-500">
+                  {inq.notified_at ? (
+                    '送信済み'
+                  ) : inq.finance_companies?.company_accounts && inq.inquiry_fees[0]?.status !== 'pending' ? (
+                    <ResendButton inquiryId={inq.id} />
+                  ) : (
+                    '—'
+                  )}
                 </td>
               </tr>
             ))}

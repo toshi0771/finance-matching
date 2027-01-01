@@ -28,7 +28,9 @@ export default function SubscribeButton() {
   return (
     <div>
       {error && (
-        <p className="text-sm text-red-600 mb-2">{error}</p>
+        <p className="text-sm text-red-600 mb-2">
+          {error} <a href="/company" className="underline">会社のページへ</a>
+        </p>
       )}
       <button
         onClick={handleClick}
