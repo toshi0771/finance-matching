@@ -55,7 +55,7 @@ export default function CompanySidebar({ companies }: Props) {
   return (
     <div className="flex flex-col lg:flex-row h-full min-h-0">
       {/* ── Map ── */}
-      <div className="relative flex-1 min-h-[50vh] lg:min-h-0">
+      <div className="relative h-[38%] shrink-0 lg:h-auto lg:flex-1 lg:min-h-0">
         <MapView
           companies={companies}
           selectedCategory={selectedCategory}
@@ -66,12 +66,12 @@ export default function CompanySidebar({ companies }: Props) {
 
       {/* ── Company list sidebar ── */}
       <aside
-        className="w-full lg:w-[280px] lg:shrink-0 flex flex-col"
+        className="w-full flex-1 min-h-0 lg:flex-none lg:w-[280px] flex flex-col"
         style={{ background: 'var(--bg-page)', borderLeft: '1px solid var(--border)' }}
       >
         {/* Category filter */}
         <div
-          className="px-4 pt-4 pb-3"
+          className="px-4 pt-3 pb-2 lg:pt-4 lg:pb-3"
           style={{ borderBottom: '1px solid var(--border)' }}
         >
           <p
@@ -109,7 +109,7 @@ export default function CompanySidebar({ companies }: Props) {
         </div>
 
         {/* Company list */}
-        <div className="flex-1 overflow-y-auto">
+        <div className="flex-1 min-h-0 overflow-y-auto">
           {filtered.length === 0 ? (
             <p
               className="text-sm text-center py-12"
@@ -188,10 +188,10 @@ export default function CompanySidebar({ companies }: Props) {
         </div>
       </aside>
 
-      {/* ── Detail panel ── */}
+      {/* ── Detail panel(狭い画面では、一覧の上に全面で出す) ── */}
       {selectedCompany && (
         <div
-          className="w-full lg:w-[360px] lg:shrink-0 flex flex-col"
+          className="fixed inset-x-0 top-16 bottom-0 z-40 lg:static lg:z-auto lg:w-[360px] lg:shrink-0 flex flex-col"
           style={{ borderLeft: '1px solid var(--border)' }}
         >
           <CompanyDetail company={selectedCompany} onClose={handleCloseDetail} />

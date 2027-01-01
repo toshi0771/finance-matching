@@ -9,27 +9,27 @@ export default function Navbar() {
 
   return (
     <header
-      className="fixed top-0 left-0 right-0 z-50 h-16 flex items-center px-6 gap-8"
+      className="fixed top-0 left-0 right-0 z-50 h-16 flex items-center px-3 gap-2.5 sm:px-6 sm:gap-8"
       style={{ background: 'var(--navy)' }}
     >
       <a href="/" className="flex items-center gap-2.5 shrink-0">
         <span
-          className="text-xl font-bold tracking-tight"
+          className="text-base sm:text-xl font-bold tracking-tight"
           style={{ fontFamily: 'var(--font-playfair-display), serif', color: 'var(--gold)' }}
         >
           MoneyFind
         </span>
-        <span className="text-xs font-medium text-white/50 hidden sm:block">大阪金融マッチング</span>
+        <span className="text-xs font-medium text-white/50 hidden md:block whitespace-nowrap">大阪金融マッチング</span>
       </a>
 
-      <nav className="flex items-center gap-6 ml-4 flex-1">
-        <a href="/users" className="text-sm font-medium text-white/70 transition-colors hover:text-white">
+      <nav className="flex items-center gap-2 sm:gap-6 sm:ml-4 flex-1 min-w-0 overflow-x-auto whitespace-nowrap">
+        <a href="/users" className="text-[11px] sm:text-sm font-medium text-white/70 transition-colors hover:text-white">
           ユーザー様へ
         </a>
-        <a href="/companies" className="text-sm font-medium text-white/70 transition-colors hover:text-white">
+        <a href="/companies" className="text-[11px] sm:text-sm font-medium text-white/70 transition-colors hover:text-white">
           業者様へ
         </a>
-        <a href="/guide" className="text-sm font-medium transition-colors hover:text-white"
+        <a href="/guide" className="text-[11px] sm:text-sm font-medium transition-colors hover:text-white"
           style={{ color: 'var(--gold)' }}>
           まず始めに
         </a>
@@ -37,7 +37,7 @@ export default function Navbar() {
 
       <div className="shrink-0 flex items-center">
         {!isLoaded ? (
-          <div className="rounded-full px-5 py-2 text-sm font-medium opacity-40"
+          <div className="rounded-full px-3 sm:px-5 py-2 text-xs sm:text-sm font-medium opacity-40"
             style={{ background: 'var(--gold)', color: 'var(--navy)' }}>
             &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
           </div>
@@ -45,13 +45,13 @@ export default function Navbar() {
           <UserButton appearance={{ elements: { avatarBox: 'w-9 h-9 ring-2 ring-gold/60' } }} />
         ) : (
           <button
-            className="rounded-full px-5 py-2 text-sm font-medium transition-colors"
+            className="rounded-full px-3 sm:px-5 py-2 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap"
             style={{ background: 'var(--gold)', color: 'var(--navy)' }}
             onMouseEnter={e => (e.currentTarget.style.background = 'var(--gold-light)')}
             onMouseLeave={e => (e.currentTarget.style.background = 'var(--gold)')}
             onClick={() => setShowPopup(true)}
           >
-            登録 / ログイン
+            <span className="hidden sm:inline">登録 / </span>ログイン
           </button>
         )}
       </div>

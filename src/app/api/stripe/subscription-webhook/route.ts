@@ -14,7 +14,7 @@ export async function POST(request: Request) {
 
   let event: Stripe.Event;
   try {
-    event = stripe.webhooks.constructEvent(
+    event = await stripe.webhooks.constructEventAsync(
       body,
       sig,
       process.env.STRIPE_SUBSCRIPTION_WEBHOOK_SECRET!,
