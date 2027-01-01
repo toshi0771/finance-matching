@@ -20,19 +20,21 @@ export async function saveProfile(
 
   const name       = String(formData.get('name') ?? '').trim().slice(0, 100);
   const phone      = (formData.get('phone')      as string).trim();
-  const ageStr     = (formData.get('age')         as string).trim();
-  const gender     = (formData.get('gender')      as string).trim() || null;
+  const corporate  = formData.get('user_type') === 'corporate';
+  // 法人には年齢と性別を聞かない
+  const ageStr     = corporate ? '' : String(formData.get('age') ?? '').trim();
+  const gender     = corporate ? null : String(formData.get('gender') ?? '').trim() || null;
   const prefecture = (formData.get('prefecture')  as string).trim();
   const city       = (formData.get('city')        as string).trim();
   const occupation = (formData.get('occupation')  as string).trim();
   const userTypeRaw = formData.get('user_type')   as string;
 
-  if (!name || !phone || !ageStr || !prefecture || !city || !occupation || !userTypeRaw) {
+  if (!name || !phone || (!corporate && !ageStr) || !prefecture || !city || !occupation || !userTypeRaw) {
     return { error: '必須項目をすべて入力してください' };
   }
 
-  const age = parseInt(ageStr, 10);
-  if (isNaN(age) || age < 18 || age > 120) {
+  const age = corporate ? null : parseInt(ageStr, 10);
+  if (age !== null && (isNaN(age) || age < 18 || age > 120)) {
     return { error: '年齢は18〜120の範囲で入力してください' };
   }
 

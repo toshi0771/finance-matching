@@ -1,6 +1,6 @@
 'use client';
 
-import { startTransition, useActionState, useEffect } from 'react';
+import { startTransition, useActionState, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { saveProfile, ProfileState } from '@/app/actions/profile';
 
@@ -30,6 +30,8 @@ export type ProfileValues = {
 export default function ProfileSetupForm({ values }: { values: ProfileValues }) {
   const [state, action, isPending] = useActionState(saveProfile, initial);
   const router = useRouter();
+  const [userType, setUserType] = useState(values.user_type ?? '');
+  const corporate = userType === 'corporate';
 
   useEffect(() => {
     if (state.success) {
@@ -85,12 +87,41 @@ export default function ProfileSetupForm({ values }: { values: ProfileValues }) 
             }}
             className="flex flex-col gap-5"
           >
-            <Field label="お名前" required>
+            {/* User type */}
+            <Field label="利用区分" required>
+              <div className="flex gap-3">
+                {[
+                  { value: 'individual', label: '個人' },
+                  { value: 'individual_business', label: '個人事業主' },
+                  { value: 'corporate', label: '法人' },
+                ].map(opt => (
+                  <label
+                    key={opt.value}
+                    className="flex items-center gap-2 cursor-pointer"
+                  >
+                    <input
+                      type="radio"
+                      name="user_type"
+                      value={opt.value}
+                      checked={userType === opt.value}
+                      onChange={() => setUserType(opt.value)}
+                      required
+                      className="accent-gold"
+                    />
+                    <span className="text-sm" style={{ color: 'var(--text-body)' }}>
+                      {opt.label}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </Field>
+
+            <Field label={corporate ? '会社名とご担当者名' : 'お名前'} required>
               <input
                 type="text"
                 name="name"
                 defaultValue={values.name ?? ''}
-                placeholder="山田 太郎"
+                placeholder={corporate ? '株式会社〇〇 山田 太郎' : '山田 太郎'}
                 autoComplete="name"
                 maxLength={100}
                 required
@@ -110,8 +141,8 @@ export default function ProfileSetupForm({ values }: { values: ProfileValues }) 
               />
             </Field>
 
-            {/* Age */}
-            <Field label="年齢" required>
+            {/* Age, gender: 法人には聞かない */}
+            {!corporate && <Field label="年齢" required>
               <input
                 type="number"
                 name="age"
@@ -122,20 +153,20 @@ export default function ProfileSetupForm({ values }: { values: ProfileValues }) 
                 required
                 className="input-base"
               />
-            </Field>
+            </Field>}
 
             {/* Gender (optional) */}
-            <Field label="性別" note="任意">
+            {!corporate && <Field label="性別" note="任意">
               <select name="gender" defaultValue={values.gender ?? ''} className="input-base">
                 <option value="">選択しない</option>
                 <option value="male">男性</option>
                 <option value="female">女性</option>
                 <option value="other">その他</option>
               </select>
-            </Field>
+            </Field>}
 
             {/* Prefecture */}
-            <Field label="都道府県" required>
+            <Field label={corporate ? '会社の所在地(都道府県)' : '都道府県'} required>
               <select name="prefecture" defaultValue={values.prefecture ?? ''} required className="input-base">
                 <option value="">選択してください</option>
                 {PREFECTURES.map(p => (
@@ -157,43 +188,15 @@ export default function ProfileSetupForm({ values }: { values: ProfileValues }) 
             </Field>
 
             {/* Occupation */}
-            <Field label="職業" required>
+            <Field label={corporate ? '業種' : '職業'} required>
               <input
                 type="text"
                 name="occupation"
                 defaultValue={values.occupation ?? ''}
-                placeholder="会社員"
+                placeholder={corporate ? '建設業' : '会社員'}
                 required
                 className="input-base"
               />
-            </Field>
-
-            {/* User type */}
-            <Field label="利用区分" required>
-              <div className="flex gap-3">
-                {[
-                  { value: 'individual', label: '個人' },
-                  { value: 'individual_business', label: '個人事業主' },
-                  { value: 'corporate', label: '法人' },
-                ].map(opt => (
-                  <label
-                    key={opt.value}
-                    className="flex items-center gap-2 cursor-pointer"
-                  >
-                    <input
-                      type="radio"
-                      name="user_type"
-                      value={opt.value}
-                      defaultChecked={values.user_type === opt.value}
-                      required
-                      className="accent-gold"
-                    />
-                    <span className="text-sm" style={{ color: 'var(--text-body)' }}>
-                      {opt.label}
-                    </span>
-                  </label>
-                ))}
-              </div>
             </Field>
 
             {/* Error */}

@@ -209,7 +209,7 @@ export async function deliverInquiry(inquiryId: string): Promise<void> {
     .update({ notified_at: new Date().toISOString() })
     .eq('id', inquiryId)
     .is('notified_at', null)
-    .select('company_id, message, users(name, email, phone, prefecture, city, occupation), finance_companies(name)');
+    .select('company_id, message, users(name, email, phone, prefecture, city, occupation, user_type), finance_companies(name)');
   if (error) throw new Error(`inquiries: ${error.message}`);
   const row = claimed?.[0];
   if (!row) return;
@@ -228,11 +228,12 @@ ${account.contact_name} 様
 
 MoneyFindから問い合わせが届きました。お客様へ直接ご連絡をお願いします。
 
+ご利用　: ${user?.user_type === 'corporate' ? '法人' : '個人・個人事業主'}
 お名前　: ${user?.name ?? '(未登録)'}
 メール　: ${user?.email ?? '—'}
 電話番号: ${user?.phone ?? '—'}
 お住まい: ${user?.prefecture ?? ''}${user?.city ?? ''}
-ご職業　: ${user?.occupation ?? '—'}
+職業・業種: ${user?.occupation ?? '—'}
 
 ご相談内容:
 ${row.message ?? ''}
