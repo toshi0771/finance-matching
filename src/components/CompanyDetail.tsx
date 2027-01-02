@@ -2,6 +2,7 @@
 
 import { startTransition, useEffect, useRef, useActionState, useState } from 'react';
 import { SignInButton, useUser } from '@clerk/nextjs';
+import { TermsLinks } from './SiteLinks';
 import { supabase, FinanceCompany, Review } from '@/lib/supabase';
 import { submitInquiry, InquiryState } from '@/app/actions/inquiry';
 
@@ -334,7 +335,7 @@ export default function CompanyDetail({ company, onClose }: Props) {
             />
 
             <p className="text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-              送信すると、ご登録のお名前・メール・電話番号・お住まいの市区町村・ご職業と、相談内容がこの会社に伝わります。
+              送信すると、ご登録のお名前・メール・電話番号・お住まいの市区町村・ご職業と、相談内容がこの会社に伝わります。<TermsLinks />をお読みのうえ、同意して送信してください。
             </p>
 
             {inquiryState.error && !inquiryState.duplicate && (

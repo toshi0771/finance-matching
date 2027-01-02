@@ -2,6 +2,7 @@
 
 import { startTransition, useActionState, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { SiteFooter, TermsLinks } from '@/components/SiteLinks';
 import { saveProfile, ProfileState } from '@/app/actions/profile';
 
 const PREFECTURES = [
@@ -213,6 +214,10 @@ export default function ProfileSetupForm({ values }: { values: ProfileValues }) 
               </p>
             )}
 
+            <p className="text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+              <TermsLinks />に同意のうえ、登録してください。
+            </p>
+
             <button
               type="submit"
               disabled={isPending}
@@ -228,6 +233,7 @@ export default function ProfileSetupForm({ values }: { values: ProfileValues }) 
           </form>
         </div>
       </main>
+      <SiteFooter />
 
       <style>{`
         .input-base {

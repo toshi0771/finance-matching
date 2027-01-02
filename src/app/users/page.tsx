@@ -1,6 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { useState } from 'react'
+import { ContactSection, SiteFooter } from '@/components/SiteLinks'
 import { SignInButton, useUser } from '@clerk/nextjs'
 
 const faqs = [
@@ -13,28 +14,6 @@ const faqs = [
 
 export default function UsersPage() {
   const [openFaq, setOpenFaq] = useState<number | null>(null)
-  const [form, setForm] = useState({ name: '', email: '', message: '' })
-const [sending, setSending] = useState(false)
-const [sent, setSent] = useState(false)
-
-const handleSubmit = async () => {
-  if (!form.name || !form.email || !form.message) return
-  setSending(true)
-  try {
-    const res = await fetch('/api/contact', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...form, type: 'user' }),
-    })
-    if (!res.ok) throw new Error('send failed')
-    setSent(true)
-    setForm({ name: '', email: '', message: '' })
-  } catch (e) {
-    alert('送信できませんでした。時間をおいて、もう一度お試しください。')
-  } finally {
-    setSending(false)
-  }
-}
   const { isSignedIn } = useUser()
 
   return (
@@ -100,27 +79,9 @@ const handleSubmit = async () => {
       </section>
 
       {/* Contact */}
-      <section className="py-16 px-6 max-w-xl mx-auto">
-        <h2 className="text-2xl font-bold text-center mb-8" style={{ color: 'var(--navy)' }}>お問い合わせ</h2>
-        <div className="space-y-4">
-          <input className="w-full border border-gray-300 rounded-lg px-4 py-3 text-sm"
-            placeholder="お名前" value={form.name} onChange={e => setForm({...form, name: e.target.value})} />
-          <input className="w-full border border-gray-300 rounded-lg px-4 py-3 text-sm"
-            placeholder="メールアドレス" type="email" value={form.email} onChange={e => setForm({...form, email: e.target.value})} />
-          <textarea className="w-full border border-gray-300 rounded-lg px-4 py-3 text-sm h-32"
-            placeholder="お問い合わせ内容" value={form.message} onChange={e => setForm({...form, message: e.target.value})} />
-          {sent ? (
-  <p className="text-center text-green-600 font-bold">✅ 送信しました！担当者よりご連絡いたします。</p>
-) : (
-  <button style={{ background: 'var(--navy)', color: 'white' }}
-    className="w-full py-3 rounded-lg font-bold hover:opacity-90 transition disabled:opacity-50"
-    onClick={handleSubmit}
-    disabled={sending}>
-    {sending ? '送信中...' : '送信する'}
-  </button>
-)}
-        </div>
-      </section>
+      <ContactSection title="お問い合わせ" />
+
+      <SiteFooter />
     </div>
   )
 }

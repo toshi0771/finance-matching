@@ -12,12 +12,12 @@ const nextConfig: NextConfig = {
       },
     ];
   },
-  // 本番(moneyfind.online)以外のURLは、検索に出さない
+  // 準備が整うまで、どのURLも検索に出さない(2027-01-02〜)
+  // 公開するときは missing: [{ type: "host", value: "moneyfind.online" }] を戻し、本番だけ外す
   async headers() {
     return [
       {
         source: "/:path*",
-        missing: [{ type: "host", value: "moneyfind.online" }],
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },
     ];

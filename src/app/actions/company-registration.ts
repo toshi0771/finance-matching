@@ -30,7 +30,7 @@ export async function registerCompany(_prev: RegisterState, form: FormData): Pro
   if (!categories.length) return { error: '取り扱いを1つ以上選んでください' };
   const area = areaOf(address);
   if (!area) return { error: '住所は「大阪府」から、市区町村まで入力してください(例: 大阪府大阪市北区梅田1-1-1)' };
-  if (form.get('agree') !== 'yes') return { error: '手数料のお支払いについて、同意のチェックをお願いします' };
+  if (form.get('agree') !== 'yes') return { error: '利用規約と手数料のお支払いについて、同意のチェックをお願いします' };
 
   const db = createAdminClient();
   const { data: current, error: readErr } = await db

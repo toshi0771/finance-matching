@@ -1,5 +1,6 @@
 import { currentUser } from '@clerk/nextjs/server';
 import Navbar from '@/components/Navbar';
+import { SiteFooter } from '@/components/SiteLinks';
 import SubscribeButton from '@/components/SubscribeButton';
 
 export const metadata = { title: '料金プラン | MoneyFind' };
@@ -53,7 +54,7 @@ export default async function PricingPage() {
                 </li>
                 <li className="flex gap-2 items-start">
                   <span style={{ color: 'var(--text-muted)' }}>—</span>
-                  <span style={{ color: 'var(--text-muted)' }}>問い合わせごとに5,000円(登録カードから自動でお支払い)</span>
+                  <span style={{ color: 'var(--text-muted)' }}>問い合わせごとに5,000円・税込(登録カードから自動でお支払い)</span>
                 </li>
                 <li className="flex gap-2 items-start">
                   <span style={{ color: 'var(--gold)' }}>✓</span>
@@ -88,7 +89,7 @@ export default async function PricingPage() {
               </p>
               <div className="mb-1">
                 <span className="text-4xl font-bold" style={{ color: 'var(--navy)' }}>¥10,000</span>
-                <span className="text-sm ml-1" style={{ color: 'var(--text-muted)' }}>/ 月</span>
+                <span className="text-sm ml-1" style={{ color: 'var(--text-muted)' }}>/ 月(税込)</span>
               </div>
               <p className="text-sm mb-6" style={{ color: 'var(--text-muted)' }}>
                 何件来ても手数料なし
@@ -131,6 +132,7 @@ export default async function PricingPage() {
           </p>
         </div>
       </main>
+      <SiteFooter />
     </>
   );
 }

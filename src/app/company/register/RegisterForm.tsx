@@ -3,6 +3,7 @@
 import { startTransition, useActionState, useEffect, useState } from 'react';
 import { registerCompany, type RegisterState } from '@/app/actions/company-registration';
 import { CATEGORIES } from '@/lib/company-options';
+import { TermsLinks } from '@/components/SiteLinks';
 
 export type RegisterValues = {
   name?: string | null;
@@ -101,7 +102,7 @@ export default function RegisterForm({ values, editing }: { values: RegisterValu
       >
         <input type="checkbox" name="agree" value="yes" checked={agree} onChange={e => setAgree(e.target.checked)} required className="h-4 w-4 mt-1 shrink-0" />
         <span>
-          無料プランでは、問い合わせを1件受けるごとに<strong>手数料5,000円</strong>が、登録したカードから自動で引き落とされることに同意します。成約しなかった場合も手数料がかかります。
+          <TermsLinks />に同意します。無料プランでは、問い合わせを1件受けるごとに<strong>手数料5,000円</strong>が、登録したカードから自動で引き落とされることにも同意します。成約しなかった場合も手数料がかかります。
         </span>
       </label>
 

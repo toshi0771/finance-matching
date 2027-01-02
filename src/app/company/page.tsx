@@ -1,6 +1,7 @@
 import { currentUser } from '@clerk/nextjs/server';
 import { redirect } from 'next/navigation';
 import Navbar from '@/components/Navbar';
+import { SiteFooter } from '@/components/SiteLinks';
 import CardButton from '@/components/CardButton';
 import { createAdminClient } from '@/lib/supabase';
 import { getAccount, hasActivePlan, syncCard } from '@/lib/company-billing';
@@ -83,11 +84,12 @@ export default async function CompanyHome({ searchParams }: { searchParams: Prom
 
           <Step title="プラン" state={paid ? '有料サブスクプラン(手数料0円)' : '無料登録プラン(1件5,000円)'} ok>
             <a href={paid ? '/company/dashboard' : '/company/pricing'} className="text-sm underline" style={{ color: 'var(--navy)' }}>
-              {paid ? 'ダッシュボードを開く' : '月額10,000円で手数料0円にする'}
+              {paid ? 'ダッシュボードを開く' : '月額10,000円(税込)で手数料0円にする'}
             </a>
           </Step>
         </div>
       </main>
+      <SiteFooter />
     </>
   );
 }

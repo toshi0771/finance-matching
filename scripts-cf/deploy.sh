@@ -6,7 +6,7 @@ OUT=.cloudflare/output/v1/workers/default
 stop() { echo; echo "✗ 止めました: $1"; exit 1; }
 val() { grep "^$1=" .env.local | head -1 | cut -d= -f2- | tr -d '"'; }
 [ -f .env.local ] || stop ".env.local がありません"
-rm -f src/lib/inquiry-charge.ts
+rm -rf src/app/api/contact  # 問い合わせは alegriajp.com に一本化
 
 echo "【1】データベースの準備を確かめます"
 K="$(val NEXT_PUBLIC_SUPABASE_ANON_KEY)"

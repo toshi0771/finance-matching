@@ -1,6 +1,7 @@
 import { currentUser } from '@clerk/nextjs/server';
 import { SignInButton, SignUpButton } from '@clerk/nextjs';
 import Navbar from '@/components/Navbar';
+import { SiteFooter } from '@/components/SiteLinks';
 import { createAdminClient } from '@/lib/supabase';
 import RegisterForm, { type RegisterValues } from './RegisterForm';
 
@@ -69,6 +70,7 @@ export default async function RegisterPage() {
           )}
         </div>
       </main>
+      <SiteFooter />
     </>
   );
 }

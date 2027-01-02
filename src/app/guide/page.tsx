@@ -1,6 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { SignInButton, useUser } from '@clerk/nextjs'
+import { SiteFooter } from '@/components/SiteLinks'
 
 export default function GuidePage() {
   const { isSignedIn } = useUser()
@@ -94,6 +95,7 @@ export default function GuidePage() {
           </Link>
         </div>
       </section>
+      <SiteFooter />
     </div>
   )
 }

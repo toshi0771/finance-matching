@@ -3,6 +3,7 @@
 import { useState, useRef } from 'react';
 import dynamic from 'next/dynamic';
 import { FinanceCompany } from '@/lib/supabase';
+import { SiteLinks } from './SiteLinks';
 import CompanyDetail from './CompanyDetail';
 
 const MapView = dynamic(() => import('./MapView'), { ssr: false });
@@ -185,6 +186,7 @@ export default function CompanySidebar({ companies }: Props) {
           }}
         >
           {filtered.length} 件表示中
+          <SiteLinks className="mt-1.5" />
         </div>
       </aside>
 

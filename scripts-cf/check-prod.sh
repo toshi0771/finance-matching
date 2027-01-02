@@ -19,12 +19,12 @@ NG=0
 ck() { if [ "$2" = "$3" ]; then echo "  ○ $1"; else echo "  ✗ $1 (${2})"; NG=1; fi; }
 F="$(basename "$(grep -rl '読み込み直しています' .cloudflare/output/v1/workers/default/assets/_next/static/chunks | head -1)")"
 ck "新しい部品がある"        "$(get -o /dev/null -w '%{http_code}' "$S/_next/static/chunks/$F")" 200
-for p in / /users /companies /guide; do ck "ページ $p" "$(get -o /dev/null -w '%{http_code}' "$S$p")" 200; done
+for p in / /users /companies /guide /legal; do ck "ページ $p" "$(get -o /dev/null -w '%{http_code}' "$S$p")" 200; done
 ck "会社の登録画面"            "$(get -o /dev/null -w '%{http_code}' "$S/company/register")" 200
 ck "ログイン前は会社のページに入れない" "$(get -o /dev/null -w '%{http_code}' "$S/company")" 307
 ck "ログイン前は管理画面に入れない" "$(get -o /dev/null -w '%{http_code}' "$S/admin/companies")" 307
 ck "wwwはwwwなしへ"          "$(get -o /dev/null -w '%{http_code} %{redirect_url}' https://www.moneyfind.online/guide)" "308 $S/guide"
-ck "検索に出る(noindexなし)"  "$(get -I $S/ | grep -ci noindex)" 0
+ck "検索に出さない(noindexあり)"  "$(get -I $S/ | grep -ci noindex)" 1
 ck "失敗を覚え込まない"      "$(get -I $S/_next/static/chunks/nothere.js | grep -ci immutable)" 0
 ck "にせの支払い通知を断る"  "$(get -o /dev/null -w '%{http_code}' -X POST -H 'stripe-signature: t=1,v1=x' -d '{}' $S/api/stripe/webhook)" 400
 ck "にせのプラン通知を断る"  "$(get -o /dev/null -w '%{http_code}' -X POST -H 'stripe-signature: t=1,v1=x' -d '{}' $S/api/stripe/subscription-webhook)" 400
